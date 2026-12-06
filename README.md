@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/cover.png" alt="Logistic Regression cover" width="100%" />
+<img src="assets/Logistic-Regression-cover-rounded.png" alt="Logistic Regression cover" width="100%" />
 
 # Logistic Regression
 
