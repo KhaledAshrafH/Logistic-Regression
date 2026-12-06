@@ -1,123 +1,126 @@
-# Logistic Regression from Scratch in Python
+<div align="center">
 
-This program implements logistic regression from scratch using the gradient descent algorithm in Python to predict whether customers will purchase a new car based on their age and salary.
+<img src="assets/cover.png" alt="Logistic Regression cover" width="100%" />
 
-## Dataset
+# Logistic Regression
 
-The dataset used in this program is `customer_data.csv`, which contains 400 records representing some of the company’s previous customers. The customer data is composed of the customer’s age and salary. The final column (i.e., the target) is a boolean value (0 if the customer didn’t purchase a new car and 1 if he/she purchased a new car).
+**Binary logistic regression written from scratch with NumPy, predicting whether a customer buys from their age and salary, reaching 87.5% test accuracy, the same as scikit-learn on the same split.**
 
-## Preprocessing
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" />
+  <img src="https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="pandas" />
+</p>
 
-The program performs the following preprocessing steps on the dataset:
+<a href="https://khaledashraf.vercel.app/en/projects/logistic-regression"><b>Portfolio</b></a> &nbsp;•&nbsp; <a href="https://github.com/KhaledAshrafH/Logistic-Regression/issues"><b>Report an Issue</b></a>
 
-- Normalize the feature data (age and salary) using min-max scaling to bring them into the range [0, 1].
-- Shuffle the dataset rows to avoid any bias or order effects.
-- Split the dataset into training (80%) and testing (20%) sets.
+</div>
 
-## Logistic Regression
+---
 
-The program defines a class `LogisticRegression` that implements logistic regression from scratch using the gradient descent algorithm. The class has the following attributes and methods:
+## 📖 About
 
-### `__init__(self, x_train, y_train, w, b, numOfTrainingItems, learning_rate)`
+**Logistic Regression** predicts whether a customer **buys (1) or not (0)** from just two facts: their **age** and **salary**. The sigmoid model, the gradient-descent training loop, the predictions and the accuracy are all written **from scratch** with NumPy. No model from a library is used.
 
-The constructor of the class that takes the following parameters:
+| | |
+|---|---|
+| 🗂️ **Dataset** | `customer_data.csv`: 400 customers · `age` (18–60), `salary` (15,000–150,000), `purchased` (257 no / 143 yes) |
+| ✂️ **Split** | First **320** rows train, last **80** test (50 no / 30 yes) |
+| 🧮 **Training** | Batch gradient descent · learning rate **0.2** · **10,000** iterations · random starting weights |
+| 🎯 **Accuracy** | **87.5%** (70 of 80) on every run |
+| ✅ **Checked against scikit-learn** | `LogisticRegression` on the same split also scores **87.5%** |
 
-- `x_train`: The feature matrix of the training set.
-- `y_train`: The target vector of the training set.
-- `w`: The initial weight vector for the hypothesis function.
-- `b`: The initial bias term for the hypothesis function.
-- `numOfTrainingItems`: The number of training examples.
-- `learning_rate`: The learning rate for gradient descent.
+## 🔄 How It Works
 
-### `Sigmoid_Hypothesis(self, w, x, b)`
-
-A method that takes the following parameters:
-
-- `w`: The weight vector for the hypothesis function.
-- `x`: The feature matrix of the input data.
-- `b`: The bias term for the hypothesis function.
-
-Returns: The output vector of the hypothesis function, which is computed as: `h(x) = 1 / (1 + e^-(w^T*x + b))`
-
-### `Cost_Function(self)`
-
-A method that computes the cost function for logistic regression, which is given by: `J(w, b) = -(1/m) * sum(y*log(h(x)) + (1-y)*log(1-h(x)))`
-
-Returns: The value of the cost function for the current values of `w` and `b`.
-
-### `gradient_descent(self)`
-
-A method that performs one iteration of gradient descent to update the values of `w` and `b` using the following formulas:
-```
-w := w + (α/m) * X^T * (y - h(X))
-b := b + (α/m) * sum(y - h(x))
+```mermaid
+flowchart LR
+    A[customer_data.csv<br/>400 customers] --> B[Min–max scale<br/>age, salary → 0–1]
+    B --> C[Split<br/>320 train · 80 test]
+    C --> D[Gradient descent<br/>10,000 steps, α = 0.2]
+    D --> E[Sigmoid probability<br/>for each test customer]
+    E --> F{p ≥ 0.5?}
+    F -- yes --> G[Buys · 1]
+    F -- no --> H[Does not buy · 0]
+    G --> I[Accuracy]
+    H --> I
 ```
 
-Returns: The updated values of `w` and `b`.
+| Step | Formula | Code |
+|---|---|---|
+| Hypothesis | h(x) = 1 / (1 + e^−(w·x + b)) | `Sigmoid_Hypothesis` |
+| Update | w ← w + (α / m) · Xᵀ(y − h) · b ← b + (α / m) · Σ(y − h) | `gradient_descent` |
+| Prediction | 1 if h(x) ≥ 0.5, else 0 | `predict` |
+| Accuracy | correct predictions ÷ test customers | `calc_accuracy` |
 
-### `train(self)`
+The update climbs the log-likelihood, which is the same as gradient descent on the log-loss. The bias `b` is kept separate from the weights `w`.
 
-A method that trains the logistic regression model by running gradient descent for a fixed number of iterations (10000 in this case).
+## 📊 Results
 
-Returns: The final values of `w` and `b` after training.
+`main.py` prints the 80 test predictions and the accuracy:
 
-### `predict(self, x_test)`
+```text
+[0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, …, 0, 1, 1]
+Accuracy : 87.5%
+```
 
-A method that takes the following parameter:
+The learned boundary is a straight line in the age–salary plane. Older customers and customers with higher salaries fall on the "buys" side:
 
-- `x_test`: The feature matrix of the test set.
+<p align="center">
+  <img src="assets/logreg-boundary.png" alt="The 80 test customers by age and salary, with the straight decision boundary; 70 are classified correctly" width="85%" />
+</p>
 
-Returns: A vector of predictions for the test set, where each prediction is either 0 or 1 depending on whether the output of the hypothesis function is greater than or equal to 0.5 or not.
+| | Predicted: does not buy | Predicted: buys |
+|---|:-:|:-:|
+| **Did not buy** (50) | ✅ 48 | ❌ 2 |
+| **Bought** (30) | ❌ 8 | ✅ 22 |
 
-### `calc_accuracy(self, y_test, y_predicted)`
+Five of the eight missed buyers are aged 45–49 with salaries under 45,000. A straight line cannot separate them from the many non-buyers with similar salaries.
 
-A method that takes the following parameters:
+## 🛠️ Tech Stack
 
-- `y_test`: The target vector of the test set.
-- `y_predicted`: The vector of predictions for the test set.
+| Area | Technologies |
+|---|---|
+| **Language** | Python 3 |
+| **Model** | Logistic regression from scratch: sigmoid hypothesis, batch gradient descent, 0.5 threshold |
+| **Data** | pandas (loading), NumPy (min–max scaling, matrix maths) |
 
-Returns: The accuracy of the model on the test set, which is computed as: `total number of predictions / number of correct predictions`
+## 📁 Project Structure
 
-## Results
+```text
+Logistic-Regression
+├── main.py              # LogisticRegression class, scaling, split, training, accuracy
+├── customer_data.csv    # 400 customers: age, salary, purchased
+└── LICENSE.md
+```
 
-The program prints out the following results:
+## 🚀 Getting Started
 
-- The final values of `w` and `b` after training.
-- The accuracy of the model on the test set.
-- A plot of the decision boundary and the data points.
+**Prerequisites:** Python 3.8 or newer.
 
-## Customization
+```bash
+git clone https://github.com/KhaledAshrafH/Logistic-Regression.git
+cd Logistic-Regression
+pip install numpy pandas
+python main.py
+```
 
-The program allows the user to customize some of the parameters and settings of the logistic regression model. The user can change the following variables in the code:
+To experiment, change the learning rate (`0.2`, passed to `LogisticRegression(...)`), the number of iterations (`range(10000)` in `train`), or the split (`X[0:320]` / `X[320:]`) in `main.py`.
 
-- `learning_rate`: The learning rate for gradient descent. The default value is 0.01, but the user can try different values and see how this affects the error or accuracy of the model.
-- `numOfIterations`: The number of iterations for gradient descent. The default value is 10000, but the user can increase or decrease this value and see how this affects the convergence and performance of the model.
-- `test_size`: The proportion of the dataset to be used as the test set. The default value is 0.2, which means 20% of the data will be used for testing and 80% for training. The user can change this value and see how this affects the accuracy of the model.
+## 👥 Team
 
-## Limitations and Future Work
+| Name | GitHub |
+|---|---|
+| Khaled Ashraf Hanafy | [@KhaledAshrafH](https://github.com/KhaledAshrafH) |
+| Noura Ashraf Abdelnaby | [@NouraAshraff](https://github.com/NouraAshraff) |
 
-The program has some limitations and areas for improvement, such as:
+## 📄 License
 
-- The program only uses two features (age and salary) to predict the target variable (purchased). There may be other features that are relevant for predicting customer behavior, such as gender, education, location, etc. The program could be extended to include more features and perform feature selection or dimensionality reduction techniques to find the optimal subset of features.
+Distributed under the **MIT License**. See [`LICENSE.md`](LICENSE.md) for details.
 
-- The program assumes that the data is linearly separable, which means that there exists a straight line that can separate the two classes (purchased or not purchased). However, this may not be true for all datasets, and some data may require more complex decision boundaries. The program could be modified to use other types of logistic regression models, such as polynomial logistic regression or regularized logistic regression, to handle non-linear or overfitting cases.
+---
 
-- The program uses a fixed threshold of 0.5 to classify the output of the hypothesis function as either 0 or 1. However, this may not be optimal for all scenarios, and some applications may require different levels of sensitivity or specificity. The program could be improved to use a variable threshold or a ROC curve analysis to find the best trade-off between true positive and false positive rates.
-
-## Contributing
-
-Contributions are welcome! If you find any issues or have suggestions for improvement, please open an issue or submit a pull request.
-
-
-## Team
-
-- [Khaled Ashraf Hanafy Mahmoud - 20190186](https://github.com/KhaledAshrafH).
-- [Noura Ashraf Abdelnaby Mansour - 20190592](https://github.com/NouraAshraff).
-
-## License
-
-This program is licensed under the [MIT License](LICENSE.md).
-
-
-
-
+<div align="center">
+  <sub>Built by <a href="https://github.com/KhaledAshrafH">Khaled Ashraf</a> &nbsp;·&nbsp; <a href="https://khaledashraf.vercel.app/en">Portfolio</a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/5aleda4rf">LinkedIn</a></sub>
+  <br />
+  <sub>If you find this project useful, consider giving it a ⭐</sub>
+</div>
